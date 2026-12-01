@@ -1,0 +1,53 @@
+
+name: OpenMontage Runtime Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout worker
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg make
+
+      - name: Clone OpenMontage
+        run: |
+          git clone --depth 1 https://github.com/OpenMontageInc/OpenMontage.git OpenMontage
+
+      - name: Install OpenMontage
+        working-directory: OpenMontage
+        run: make setup
+
+      - name: Validate runtime
+        working-directory: OpenMontage
+        run: make test-contracts
+
+      - name: Save runtime information
+        if: always()
+        run: |
+          python --version
+          node --version
+          ffmpeg -version | head -n 1
+          git -C OpenMontage rev-parse HEAD
+          
