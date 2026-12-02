@@ -1,6 +1,11 @@
 name: OpenMontage Zero-Key MP4 Render Smoke
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/openmontage-zero-key-render.yml'
+      - 'worker/**'
+      - 'tests/**'
   workflow_dispatch:
     inputs:
       demo:
