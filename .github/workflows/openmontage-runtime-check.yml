@@ -56,6 +56,8 @@ jobs:
           echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
           echo "- npm: $(npm --version)" >> "$GITHUB_STEP_SUMMARY"
           echo "- FFmpeg: $(ffmpeg -version | head -n 1)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Test Arohan job request contract
+        run: python -m unittest discover -s tests -v
       - name: Install OpenMontage documented dependencies
         working-directory: OpenMontage
         run: make setup
