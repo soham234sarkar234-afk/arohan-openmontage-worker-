@@ -30,19 +30,21 @@ def valid_plan():
 
 
 class OpenMontageAdapterTests(unittest.TestCase):
-    def test_creates_bengali_text_card_props(self):
+    def test_uses_english_visual_text_and_keeps_bengali_voiceover_script(self):
         props = scene_plan_to_props(valid_plan(), "bn")
         self.assertEqual(len(props["cuts"]), 2)
         self.assertEqual(props["cuts"][0]["type"], "text_card")
-        self.assertEqual(props["cuts"][0]["text"], "তারার জগৎ")
-        self.assertEqual(props["cuts"][0]["subtitle"], "তারারা রাতের আকাশে জ্বলে।")
+        self.assertEqual(props["cuts"][0]["text"], "An illustrated night sky.")
+        self.assertEqual(props["cuts"][0]["subtitle"], "")
+        self.assertEqual(props["metadata"]["voiceover_script"][0]["text"], "তারারা রাতের আকাশে জ্বলে।")
         self.assertEqual(props["cuts"][1]["out_seconds"], 60)
         self.assertEqual(props["metadata"]["language"], "bn")
 
-    def test_creates_hindi_text_card_props(self):
+    def test_uses_english_visual_text_and_keeps_hindi_voiceover_script(self):
         props = scene_plan_to_props(valid_plan(), "hi")
-        self.assertEqual(props["cuts"][0]["text"], "तारों की दुनिया")
-        self.assertEqual(props["cuts"][0]["subtitle"], "रात के आकाश में तारे चमकते हैं।")
+        self.assertEqual(props["cuts"][0]["text"], "An illustrated night sky.")
+        self.assertEqual(props["cuts"][0]["subtitle"], "")
+        self.assertEqual(props["metadata"]["voiceover_script"][0]["text"], "रात के आकाश में तारे चमकते हैं।")
 
     def test_rejects_language_not_in_plan(self):
         with self.assertRaises(ValueError):
