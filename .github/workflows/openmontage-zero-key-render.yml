@@ -79,13 +79,13 @@ jobs:
       - name: Render selected zero-key demo with OpenMontage
         working-directory: OpenMontage
         env:
-          DEMO_NAME: ${{ inputs.demo }}
+          DEMO_NAME: ${{ inputs.demo || 'world-in-numbers' }}
         run: python render_demo.py "$DEMO_NAME"
 
       - name: Verify rendered MP4
         working-directory: OpenMontage
         env:
-          DEMO_NAME: ${{ inputs.demo }}
+          DEMO_NAME: ${{ inputs.demo || 'world-in-numbers' }}
         run: |
           FILE="projects/demos/renders/${DEMO_NAME}.mp4"
           test -s "$FILE"
@@ -109,7 +109,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arohan-openmontage-${{ inputs.demo }}-mp4
+          name: arohan-openmontage-${{ inputs.demo || 'world-in-numbers' }}-mp4
           path: |
             OpenMontage/projects/demos/renders/*.mp4
             OpenMontage/render-report.json
