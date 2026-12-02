@@ -59,6 +59,11 @@ jobs:
       - name: Install OpenMontage documented dependencies
         working-directory: OpenMontage
         run: make setup
+      - name: Install test runner
+        if: ${{ inputs.run_contract_tests }}
+        working-directory: OpenMontage
+        run: .venv/bin/python -m pip install pytest
+
       - name: Run upstream contract tests
         if: ${{ inputs.run_contract_tests }}
         working-directory: OpenMontage
