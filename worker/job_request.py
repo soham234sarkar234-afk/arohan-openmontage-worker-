@@ -54,7 +54,7 @@ def build_request(*, topic: str, languages: Sequence[str], video_format: str,
         "format": video_format,
         "duration_seconds": duration_seconds,
         "aspect_ratio": "9:16" if video_format == "short" else "16:9",
-        "resolution": "1920x1080",
+        "resolution": "1080x1920" if video_format == "short" else "1920x1080",
         "pipeline": "animated-explainer",
         "approval": {
             "founder_confirmed": True,
