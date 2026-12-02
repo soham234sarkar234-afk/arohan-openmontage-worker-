@@ -1,53 +1,84 @@
-
 name: OpenMontage Runtime Check
 
 on:
   workflow_dispatch:
+    inputs:
+      run_contract_tests:
+        description: Run upstream OpenMontage contract tests
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
+concurrency:
+  group: openmontage-runtime-check
+  cancel-in-progress: false
+
 jobs:
   runtime-check:
+    name: Validate upstream runtime
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
+    timeout-minutes: 90
     steps:
       - name: Checkout worker
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22.23.4"
-
-      - name: Install FFmpeg
+        uses: actions/checkout@v5
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg make
-
-      - name: Clone OpenMontage
+          sudo apt-get install -y ffmpeg make git
+          ffmpeg -version | head -n 1
+          make --version | head -n 1
+      - name: Checkout actual OpenMontage
+        uses: actions/checkout@v5
+        with:
+          repository: OpenMontageInc/OpenMontage
+          path: OpenMontage
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: OpenMontage/requirements.txt
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: OpenMontage/remotion-composer/package-lock.json
+      - name: Record upstream revision and toolchain
         run: |
-          git clone --depth 1 https://github.com/OpenMontageInc/OpenMontage.git OpenMontage
-
-      - name: Install OpenMontage
+          echo '## Runtime' >> "$GITHUB_STEP_SUMMARY"
+          echo "- OpenMontage commit: $(git -C OpenMontage rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Python: $(python --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Node: $(node --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- npm: $(npm --version)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- FFmpeg: $(ffmpeg -version | head -n 1)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install OpenMontage documented dependencies
         working-directory: OpenMontage
         run: make setup
-
-      - name: Validate runtime
+      - name: Run upstream contract tests
+        if: ${{ inputs.run_contract_tests }}
         working-directory: OpenMontage
         run: make test-contracts
-
-      - name: Save runtime information
-        if: always()
+      - name: Run upstream tool preflight
+        working-directory: OpenMontage
+        run: make preflight
+      - name: Report result
+        if: success()
         run: |
-          python --version
-          node --version
-          ffmpeg -version | head -n 1
-          git -C OpenMontage rev-parse HEAD
-          
+          echo '## Result' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Runtime setup, contract tests, and provider preflight completed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'This validates runtime only; it does not prove end-to-end MP4 production.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openmontage-runtime-diagnostics
+          path: |
+            OpenMontage/.env.example
+            OpenMontage/.node-version
+          if-no-files-found: ignore
+          retention-days: 3
