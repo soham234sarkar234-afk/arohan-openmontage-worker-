@@ -77,6 +77,16 @@ jobs:
         working-directory: OpenMontage/remotion-composer
         run: npm ci
 
+      - name: Install Bengali and Devanagari fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-core fontconfig
+          fc-cache -f
+          echo "Bengali font: $(fc-match 'Noto Sans Bengali' | head -n 1)"
+          echo "Devanagari font: $(fc-match 'Noto Sans Devanagari' | head -n 1)"
+          fc-match 'Noto Sans Bengali' | grep -qi 'NotoSansBengali' || { echo "Bengali font fallback unavailable"; exit 1; }
+          fc-match 'Noto Sans Devanagari' | grep -qi 'NotoSansDevanagari' || { echo "Devanagari font fallback unavailable"; exit 1; }
+
       - name: Ensure Remotion browser
         working-directory: OpenMontage/remotion-composer
         run: npx remotion browser ensure
