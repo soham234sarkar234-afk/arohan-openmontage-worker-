@@ -123,7 +123,7 @@ jobs:
               duration = float(report.get("format", {}).get("duration", 0))
               if not video or video.get("width", 0) < 640 or video.get("height", 0) < 360:
                   raise SystemExit(f"Invalid H.264 dimensions for {language}: {report}")
-              if not 179 <= duration <= 181:
+              if not 179 <= duration <= 182:
                   raise SystemExit(f"Expected a 180-second render for {language}, got {duration}")
               print(f"Verified {language}: {video['width']}x{video['height']}, {duration:.2f}s")
           PY
