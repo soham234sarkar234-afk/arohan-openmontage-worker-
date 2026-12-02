@@ -1,43 +1,42 @@
 # Arohan OpenMontage Worker
 
-On-demand runtime validation foundation for Arohan OS.
+On-demand runtime validation and approved video-job intake foundation for Arohan OS.
 
 > Status: this repository does not yet execute a complete agent-driven OpenMontage production. A GitHub Actions runner is ephemeral compute, not an always-on server.
 
 ## Current capability
 
-- Manual-only workflow; no cron, idle polling, or persistent process.
+- Manual-only runtime workflow; no cron, idle polling, or persistent process.
 - Checks out the actual upstream OpenMontage repository.
 - Installs documented Python, Node.js, FFmpeg, and Make dependencies.
-- Runs upstream contract tests and provider preflight.
-- Records the upstream commit and toolchain versions.
+- Runs the upstream contract tests and provider preflight.
+- Runs standard-library tests for Arohan's versioned video-job request contract.
+- Validates topic, languages (Bengali/Hindi/English), format, duration, and explicit founder approval for intake.
+- Produces a request manifest that clearly remains not_started until a real agent host exists.
 
 ## Not implemented yet
 
 - Topic-to-MP4 production.
-- Arohan OS authentication, job API, or approval queue.
+- Arohan OS authentication, persistent job API, or approval queue.
 - Autonomous agent/orchestrator execution.
 - Permanent video storage.
 - Free unlimited AI media generation.
 
-OpenMontage's AGENT_GUIDE.md requires an AI coding agent to select pipelines, read stage skills, discover tools, run checkpoints, and obtain human approvals. Installing dependencies alone is not equivalent to running that agent.
+OpenMontage's AGENT_GUIDE.md requires an AI coding agent to select pipelines, read stage skills, discover tools, run checkpoints, and obtain human approvals. Installing dependencies and validating a request manifest are not equivalent to running that agent.
 
-## Run the runtime check
+## Validate the runtime
 
 1. Open Actions in this repository.
 2. Select OpenMontage Runtime Check.
 3. Choose Run workflow on main.
-4. Manually dispatch the run; this is the founder's approval to consume runner time.
+4. Manually dispatch the run; this consumes runner time.
 5. Inspect the summary and logs.
 
 There is no scheduled workflow. No runner is allocated while no workflow is running.
 
-## Upstream requirements
+## Job request contract
 
-- Python 3.10+
-- Node.js patched 22.x / 24.x / 26.x (upstream currently selects 22.23.4)
-- FFmpeg and Make
-- Upstream make setup installs Python dependencies, Remotion npm dependencies, optional Piper TTS, and warms HyperFrames.
+See docs/JOB_REQUEST_CONTRACT.md. It can validate the first 3-minute Bengali + Hindi request without any API key or paid dependency. Its approval scope is intake only, not provider spending, publishing, or sharing.
 
 ## Cost and security
 
