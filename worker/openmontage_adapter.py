@@ -27,8 +27,8 @@ def scene_plan_to_props(plan: dict[str, Any], language: str) -> dict[str, Any]:
             "type": "text_card",
             "in_seconds": scene["start_seconds"],
             "out_seconds": scene["end_seconds"],
-            "text": scene["on_screen_text"][language],
-            "subtitle": scene["narration"][language],
+            "text": scene["visual_description"],
+            "subtitle": "",
             "backgroundColor": "#0B1220",
             "color": "#F8FAFC",
         })
@@ -44,7 +44,11 @@ def scene_plan_to_props(plan: dict[str, Any], language: str) -> dict[str, Any]:
             "language": language,
             "duration_seconds": clean["duration_seconds"],
             "source": "arohan-scene-plan-adapter",
-            "media_mode": "text_cards_only",
+            "media_mode": "english_on_screen_native_language_voiceover_pending",
+            "voiceover_script": [
+                {"scene_id": scene["scene_id"], "text": scene["narration"][language]}
+                for scene in clean["scenes"]
+            ],
         },
     }
 
