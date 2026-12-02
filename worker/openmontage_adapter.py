@@ -59,7 +59,7 @@ def main() -> int:
     plan = json.loads(args.input.read_text(encoding="utf-8"))
     props = scene_plan_to_props(plan, args.language)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(props, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(props, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Created {args.output} with {len(props['cuts'])} {args.language} text-card cuts.")
     return 0
 
