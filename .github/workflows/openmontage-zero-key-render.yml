@@ -1,0 +1,109 @@
+name: OpenMontage Zero-Key MP4 Render Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: OpenMontage demo composition to render
+        required: true
+        type: choice
+        options:
+          - world-in-numbers
+          - code-to-screen
+          - focusflow-pitch
+        default: world-in-numbers
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openmontage-zero-key-render
+  cancel-in-progress: false
+
+jobs:
+  render-smoke:
+    name: Render a real OpenMontage MP4 (zero API keys)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Arohan worker
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Test Arohan intake contract
+        run: python -m unittest discover -s tests -v
+
+      - name: Checkout actual OpenMontage upstream
+        uses: actions/checkout@v5
+        with:
+          repository: OpenMontageInc/OpenMontage
+          path: OpenMontage
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22.23.4'
+          cache: npm
+          cache-dependency-path: OpenMontage/remotion-composer/package-lock.json
+
+      - name: Record upstream revision
+        working-directory: OpenMontage
+        run: |
+          echo "OpenMontage commit: $(git rev-parse HEAD)" | tee ../openmontage-revision.txt
+          node --version
+          npm --version
+          ffmpeg -version | head -n 1
+
+      - name: Install Remotion composer dependencies
+        working-directory: OpenMontage/remotion-composer
+        run: npm ci
+
+      - name: Ensure Remotion browser
+        working-directory: OpenMontage/remotion-composer
+        run: npx remotion browser ensure
+
+      - name: Render selected zero-key demo with OpenMontage
+        working-directory: OpenMontage
+        env:
+          DEMO_NAME: ${{ inputs.demo }}
+        run: python render_demo.py "$DEMO_NAME"
+
+      - name: Verify rendered MP4
+        working-directory: OpenMontage
+        env:
+          DEMO_NAME: ${{ inputs.demo }}
+        run: |
+          FILE="projects/demos/renders/${DEMO_NAME}.mp4"
+          test -s "$FILE"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of json "$FILE" | tee render-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("render-report.json").read_text())
+          video = next((s for s in report.get("streams", []) if s.get("codec_name") == "h264"), None)
+          if not video:
+              raise SystemExit("Expected H.264 video stream was not found")
+          if video.get("width", 0) < 640 or video.get("height", 0) < 360:
+              raise SystemExit(f"Unexpectedly small render: {video}")
+          duration = float(report.get("format", {}).get("duration", 0))
+          if duration <= 0:
+              raise SystemExit("MP4 duration is missing or zero")
+          print(f"Verified H.264 MP4: {video['width']}x{video['height']}, {duration:.2f}s")
+          PY
+
+      - name: Upload rendered MP4 and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arohan-openmontage-${{ inputs.demo }}-mp4
+          path: |
+            OpenMontage/projects/demos/renders/*.mp4
+            OpenMontage/render-report.json
+            openmontage-revision.txt
+          if-no-files-found: warn
+          retention-days: 7
