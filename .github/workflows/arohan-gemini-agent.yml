@@ -173,14 +173,19 @@ jobs:
 
       - name: Add run summary
         if: always()
+        env:
+          TOPIC: ${{ inputs.topic }}
+          LANGUAGES: ${{ inputs.languages }}
+          FORMAT: ${{ inputs.format }}
+          DURATION: ${{ inputs.duration_seconds }}
         run: |
           {
             echo "## Arohan OpenMontage Agent"
             echo "- Mode: research and proposal only"
-            echo "- Topic: ${{ inputs.topic }}"
-            echo "- Languages: ${{ inputs.languages }}"
-            echo "- Format: ${{ inputs.format }}"
-            echo "- Duration: ${{ inputs.duration_seconds }} seconds"
+            printf '%s\n' "- Topic: $TOPIC"
+            printf '%s\n' "- Languages: $LANGUAGES"
+            printf '%s\n' "- Format: $FORMAT"
+            printf '%s\n' "- Duration: $DURATION seconds"
             echo "- OpenMontage revision: $(git -C OpenMontage rev-parse HEAD 2>/dev/null || echo unavailable)"
             echo "- No media generation or publishing is authorized in this workflow."
           } >> "$GITHUB_STEP_SUMMARY"
