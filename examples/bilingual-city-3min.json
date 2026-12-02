@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "title": "How a city works",
+  "duration_seconds": 180,
+  "languages": [
+    "bn",
+    "hi"
+  ],
+  "scenes": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 30,
+      "visual_description": "Aerial illustration of a growing city.",
+      "narration": {
+        "bn": "একটি শহর গড়ে ওঠে মানুষের বসতি, কাজ এবং যোগাযোগের মাধ্যমে।",
+        "hi": "एक शहर लोगों की बस्तियों, काम और आपसी संपर्क से बनता है।"
+      },
+      "on_screen_text": {
+        "bn": "একটি শহরের শুরু",
+        "hi": "एक शहर की शुरुआत"
+      }
+    },
+    {
+      "start_seconds": 30,
+      "end_seconds": 60,
+      "visual_description": "Roads and public transport connect neighborhoods.",
+      "narration": {
+        "bn": "রাস্তা ও গণপরিবহন শহরের বিভিন্ন এলাকাকে যুক্ত করে।",
+        "hi": "सड़कें और सार्वजनिक परिवहन शहर के अलग-अलग इलाकों को जोड़ते हैं।"
+      },
+      "on_screen_text": {
+        "bn": "যোগাযোগ ব্যবস্থা",
+        "hi": "आवागमन व्यवस्था"
+      }
+    },
+    {
+      "start_seconds": 60,
+      "end_seconds": 90,
+      "visual_description": "Water and electricity networks.",
+      "narration": {
+        "bn": "পানি, বিদ্যুৎ এবং পরিচ্ছন্নতার পরিষেবা দৈনন্দিন জীবন সচল রাখে।",
+        "hi": "पानी, बिजली और सफाई सेवाएँ रोज़मर्रा की ज़िंदगी चलाती हैं।"
+      },
+      "on_screen_text": {
+        "bn": "প্রয়োজনীয় পরিষেবা",
+        "hi": "ज़रूरी सेवाएँ"
+      }
+    },
+    {
+      "start_seconds": 90,
+      "end_seconds": 120,
+      "visual_description": "Schools, hospitals and markets.",
+      "narration": {
+        "bn": "স্কুল, হাসপাতাল ও বাজার মানুষের প্রয়োজন মেটায়।",
+        "hi": "स्कूल, अस्पताल और बाज़ार लोगों की ज़रूरतें पूरी करते हैं।"
+      },
+      "on_screen_text": {
+        "bn": "শিক্ষা, স্বাস্থ্য ও বাজার",
+        "hi": "शिक्षा, स्वास्थ्य और बाज़ार"
+      }
+    },
+    {
+      "start_seconds": 120,
+      "end_seconds": 150,
+      "visual_description": "Parks and community spaces.",
+      "narration": {
+        "bn": "পার্ক ও খোলা জায়গা শহরকে আরও বাসযোগ্য করে তোলে।",
+        "hi": "पार्क और खुले स्थान शहर को रहने योग्य बनाते हैं।"
+      },
+      "on_screen_text": {
+        "bn": "সবার জন্য খোলা জায়গা",
+        "hi": "सबके लिए खुली जगह"
+      }
+    },
+    {
+      "start_seconds": 150,
+      "end_seconds": 180,
+      "visual_description": "A sustainable city skyline.",
+      "narration": {
+        "bn": "পরিকল্পনা ও নাগরিক অংশগ্রহণে শহর ভবিষ্যতের জন্য প্রস্তুত হয়।",
+        "hi": "योजना और नागरिक भागीदारी से शहर भविष्य के लिए तैयार होता है।"
+      },
+      "on_screen_text": {
+        "bn": "শহরের ভবিষ্যৎ",
+        "hi": "शहर का भविष्य"
+      }
+    }
+  ]
+}
