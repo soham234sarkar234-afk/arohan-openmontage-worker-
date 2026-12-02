@@ -90,8 +90,8 @@ jobs:
       - name: Build a 3-minute bilingual scene-plan fixture
         run: |
           mkdir -p OpenMontage/projects/demos/renders
-          python worker/openmontage_adapter.py examples/bilingual-city-3min.json --language bn --output OpenMontage/remotion-composer/public/arohan-bn-props.json
-          python worker/openmontage_adapter.py examples/bilingual-city-3min.json --language hi --output OpenMontage/remotion-composer/public/arohan-hi-props.json
+          python -m worker.openmontage_adapter examples/bilingual-city-3min.json --language bn --output OpenMontage/remotion-composer/public/arohan-bn-props.json
+          python -m worker.openmontage_adapter examples/bilingual-city-3min.json --language hi --output OpenMontage/remotion-composer/public/arohan-hi-props.json
 
       - name: Render Bengali 3-minute scene plan with OpenMontage
         working-directory: OpenMontage/remotion-composer
