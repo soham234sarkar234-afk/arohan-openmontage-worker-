@@ -10,10 +10,14 @@ Last reviewed: 2026-12-02
 - Upstream AGENT_GUIDE.md requires pipeline selection, manifest and stage-skill reading, tool-registry discovery, staged execution, checkpoints, human approval, and self-review.
 - The Arohan OS API currently exposes health and system metadata only; it has no video job API, authentication, approval queue, or agent execution.
 - The current control panel is explicitly a preview and has no live backend connection.
+- The manual GitHub Actions runtime check completed successfully on 2026-12-02, including upstream contract tests and tool preflight.
+- Arohan's versioned job-request validator and six unit tests have been added to the runtime-check workflow. They still require a new workflow run to prove green.
 
 ## Current worker scope
 
-The Actions workflow performs an on-demand runtime install, upstream contract tests, and provider preflight. It is manual-only and has no schedule or polling process.
+The Actions workflow performs an on-demand runtime install, upstream contract tests, upstream provider preflight, and Arohan request-contract tests. It is manual-only and has no schedule or polling process.
+
+The request contract validates topic, language list, short/long format, duration, aspect ratio, and founder approval for intake. It writes execution.state=not_started and agent_runtime=not_configured by design.
 
 ## Remaining blockers before real MP4 production
 
@@ -31,4 +35,4 @@ No scheduled workflows, polling daemons, or persistent runner processes are conf
 
 ## Do not claim
 
-Do not describe this repository as a functioning video-generation service until an approved topic passes through the actual OpenMontage agent pipeline and produces a playable MP4 artifact.
+Do not describe this repository as a functioning video-generation service until an approved topic passes through the actual OpenMontage agent pipeline and produces playable MP4 artifacts.
