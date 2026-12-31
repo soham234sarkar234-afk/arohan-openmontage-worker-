@@ -6,19 +6,13 @@ on:
     paths:
       - ".github/workflows/openmontage-runtime-check.yml"
   workflow_dispatch:
-    inputs:
-      run_contract_tests:
-        description: Run upstream OpenMontage contract tests
-        required: true
-        type: boolean
-        default: true
 
 permissions:
   contents: read
 
 concurrency:
   group: openmontage-runtime-check
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   runtime-check:
@@ -28,12 +22,19 @@ jobs:
     steps:
       - name: Checkout worker
         uses: actions/checkout@v5
-      - name: Install system dependencies
+      - name: Check system dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg make git
+          missing=()
+          command -v ffmpeg >/dev/null 2>&1 || missing+=(ffmpeg)
+          command -v make >/dev/null 2>&1 || missing+=(make)
+          command -v git >/dev/null 2>&1 || missing+=(git)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
           ffmpeg -version | head -n 1
           make --version | head -n 1
+          git --version
       - name: Checkout actual OpenMontage
         uses: actions/checkout@v5
         with:
