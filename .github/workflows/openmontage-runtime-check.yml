@@ -1,6 +1,10 @@
 name: OpenMontage Runtime Check
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/openmontage-runtime-check.yml"
   workflow_dispatch:
     inputs:
       run_contract_tests:
@@ -33,7 +37,7 @@ jobs:
       - name: Checkout actual OpenMontage
         uses: actions/checkout@v5
         with:
-          repository: OpenMontageInc/OpenMontage
+          repository: soham234sarkar234-afk/OpenMontage
           path: OpenMontage
           fetch-depth: 1
       - name: Set up Python
