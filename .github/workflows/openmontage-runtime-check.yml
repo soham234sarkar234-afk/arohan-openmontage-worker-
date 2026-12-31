@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: openmontage-runtime-check
@@ -97,11 +97,24 @@ jobs:
           )
           print(json.dumps(report, indent=2, ensure_ascii=False))
           PY
+      - name: Commit non-secret capability report
+        if: success()
+        run: |
+          mkdir -p diagnostics
+          cp diagnostics/provider-preflight.json diagnostics/latest-provider-preflight.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diagnostics/latest-provider-preflight.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record latest OpenMontage provider preflight"
+            git push
+          fi
       - name: Report result
         if: success()
         run: |
           echo '## Result' >> "$GITHUB_STEP_SUMMARY"
           echo 'Runtime setup, contract tests, and provider preflight completed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Non-secret provider/runtime capability report committed to diagnostics/latest-provider-preflight.json.' >> "$GITHUB_STEP_SUMMARY"
           echo 'This validates runtime only; it does not prove end-to-end MP4 production.' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload diagnostic logs
         if: always()
