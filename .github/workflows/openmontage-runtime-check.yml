@@ -66,17 +66,36 @@ jobs:
         working-directory: OpenMontage
         run: make setup
       - name: Install test runner
-        if: ${{ inputs.run_contract_tests }}
         working-directory: OpenMontage
         run: .venv/bin/python -m pip install pytest
 
       - name: Run upstream contract tests
-        if: ${{ inputs.run_contract_tests }}
         working-directory: OpenMontage
         run: make test-contracts
-      - name: Run upstream tool preflight
+      - name: Run upstream tool preflight and save capability report
         working-directory: OpenMontage
-        run: make preflight
+        run: |
+          mkdir -p ../diagnostics
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from tools.tool_registry import registry
+
+          registry.discover()
+          report = {
+              "provider_menu_summary": registry.provider_menu_summary(),
+              "composition_runtimes": registry.get("video_compose").get_info().get("render_engines", {}),
+              "tool_statuses": {
+                  name: tool.get_status().value
+                  for name, tool in sorted(registry._tools.items())
+              },
+          }
+          Path("../diagnostics/provider-preflight.json").write_text(
+              json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+          PY
       - name: Report result
         if: success()
         run: |
@@ -91,5 +110,6 @@ jobs:
           path: |
             OpenMontage/.env.example
             OpenMontage/.node-version
+            diagnostics/provider-preflight.json
           if-no-files-found: ignore
           retention-days: 3
